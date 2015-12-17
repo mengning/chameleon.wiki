@@ -73,7 +73,7 @@
 配置多个 SSID 如下所示：
 
     interface=wlan0
-    bssid=02:3a:35:cc:a5:90   # 更改后 wlan0 的 MAC地址
+    bssid=02:3a:35:cc:a5:90   # wlan0 的 虚拟MAC地址
     driver=nl80211
     ssid=wifi0
     hw_mode=g
@@ -144,23 +144,28 @@
     sudo dnsmasq
 ### 9. 修改网络设置，打开 Linux 主机网络数据转发功能
     sudo echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
-    sudo echo 1 > /proc/sys/net/ipv4/ip_forward //如果该linux系统开启了防火墙需要使用iptables开启数据转发功能
+    sudo echo 1 > /proc/sys/net/ipv4/ip_forward
     sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 ### 10.此时多 SSID 已经成功建立
     Using interface wlan0 with hwaddr 02:3a:35:cc:a5:90 and ssid "wifi0"
     Using interface wlan0_0 with hwaddr 02:3a:35:cc:a5:91 and ssid "wifi1"
     Using interface wlan0_1 with hwaddr 02:3a:35:cc:a5:92 and ssid "wifi2"
 
-三个虚拟 AP 都可以被手机搜索到，并成功连接互联网，需要注意的是，连接不同的 SSID 会被分配不同网段的 IP 地址。
+三个虚拟 AP 都可以被手机搜索到，并成功连接互联网。
+需要注意的是：
+* 虚拟网卡的 MAC 地址末位会自动增一。
+* 连接到不同 SSID 会被自动分配不同网段的 IP 地址。
 
 ## 三、常见问题：
-### 1.网卡 wlan0 无法被驱动 
+### 1. 网卡 wlan0 无法被驱动 
     wlan0: Could not connect to kernel driver
 
-有人出现了配置多 SSID 后，新虚拟出来的 SSID 可以连接上网，但是 wlan0 的 SSID 根本无法被设备搜索到。
-##### 解决办法:
-##### 其实只需要将 netmanager 网络管理器中 wlan0 以及虚拟出来的网卡设置为"设备未托管"状态，之后多 SSID 就可以正常使用了。
+有人出现了配置多 SSID 后，新虚拟出来的 SSID 可以连接上网，但是 wlan0 的 SSID 根本无法被设备搜索到的情况。
+###### 解决办法:
+
+其实只需要将 netmanager 网络管理器中 wlan0 以及虚拟出来的网卡设置为"设备未托管"状态，之后多 SSID 就可以正常使用了。
+
      /etc/NetworkManager/NetworkManager.conf文件中的[keyfile]字段之后添加内容为：
-     unmanaged-devices=mac:02:3a:35:cc:a5:90的一行，其中"02:3a:35:cc:a5:90"为 wlan0 的虚拟 MAC 地址。
+     unmanaged-devices=mac:02:3a:35:cc:a5:90 # 其中"02:3a:35:cc:a5:90"为 wlan0 的虚拟 MAC 地址。
      unmanaged-devices=mac:02:3a:35:cc:a5:91
      unmanaged-devices=mac:02:3a:35:cc:a5:92
