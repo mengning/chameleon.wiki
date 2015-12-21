@@ -47,6 +47,14 @@
     # sudo ifconfig wlan0 hw ether 02:3a:35:cc:a5:90
     # sudo ifconfig wlan0 up
 
+更改网卡的 MAC 地址后，网卡有可能无法启动，报如下错误：
+
+    SIOCSIFFLAGS: Device or resource busy
+
+###### 解决办法是执行下面命令，再次重新启动无线网卡：
+    # sudo nmcli nm wifi off
+    # sudo rfkill unblock wlan
+
 ### 3. 配置网卡信息 
     # sudo vim /etc/network/interfaces
 
@@ -154,22 +162,15 @@
 * 连接到不同 SSID 会被自动分配不同网段的 IP 地址。
 
 ## 三、常见问题：
-### 1. 更改网卡的 MAC 地址后，网卡无法重启
-    SIOCSIFFLAGS: Device or resource busy
-
-在 down 掉 wlan0 之后重启时，会出现设备忙的提示。
-###### 解决办法:
-    # sudo nmcli nm wifi off
-    # sudo rfkill unblock wlan
-
-### 2. 启动 hostapd 时，提示 beacon 参数设置失败
+### 1. 启动 hostapd 时，提示 beacon 参数设置失败
     Failed to set beacon parameters
 
 ###### 解决办法:
     # sudo rfkill unblock wlan
 
-### 3. 网卡 wlan0 无法被驱动 
+### 2. 网卡 wlan0 无法被驱动 
     wlan0: Could not connect to kernel driver
+    Failed to set interface wlan0 into AP mode
 
 有人出现了配置多 SSID 后，新虚拟出来的 SSID 可以连接上网，但是 wlan0 的 SSID 根本无法被设备搜索到的情况。
 ###### 解决办法:
