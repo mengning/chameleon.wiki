@@ -48,7 +48,7 @@
     # sudo ifconfig wlan0 up
 
 ### 3. 配置网卡信息 
-    sudo vim /etc/network/interfaces
+    # sudo vim /etc/network/interfaces
 
 不同虚拟网卡，即 BSS 应该有不同网关地址：
 
@@ -68,12 +68,12 @@
     netmask 255.255.255.0
 
 ### 4. 配置 hostapd
-    sudo vim /etc/hostapd.conf
+    # sudo vim /etc/hostapd.conf
 
 配置多个 SSID 如下所示：
 
     interface=wlan0
-    bssid=02:3a:35:cc:a5:90   # wlan0 的 虚拟MAC地址
+    bssid=02:3a:35:cc:a5:90   # 修改过的 wlan0 虚拟 MAC 地址
     driver=nl80211
     ssid=wifi0
     hw_mode=g
@@ -107,7 +107,7 @@
     rsn_pairwise=CCMP
 
 ### 5. 配置 DHCP 服务器
-    sudo vim /etc/dnsmasq.conf
+    # sudo vim /etc/dnsmasq.conf
 
 对每个虚拟网卡添加新的网段、网关以及 DNS 地址。
 
@@ -132,20 +132,17 @@
     dhcp-option=3,192.168.2.1
     dhcp-option=6,219.219.223.10
 
-### 6. 设置无线网关 IP 地址
-    sudo ifconfig wlan0 192.168.0.1 netmask 255.255.255.0
-    sudo ifconfig wlan0_0 192.168.1.1 netmask 255.255.255.0
-    sudo ifconfig wlan0_1 192.168.2.1 netmask 255.255.255.0
-
+### 6. 设置无线网卡 IP 地址
+    # sudo ifconfig wlan0 192.168.0.1 netmask 255.255.255.0
 ### 7. 启动 AP
-    sudo hostapd -B /etc/hostapd.conf
+    # sudo hostapd -B /etc/hostapd.conf
 ### 8. 重启 dnsmasq，否则进行 IP 分发
-    sudo killall dnsmasq
-    sudo dnsmasq
+    # sudo killall dnsmasq
+    # sudo dnsmasq
 ### 9. 修改网络设置，打开 Linux 主机网络数据转发功能
-    sudo echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
-    sudo echo 1 > /proc/sys/net/ipv4/ip_forward
-    sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+    # sudo echo "net.ipv4.ip_forward=1" >> /etc/sysctl.conf
+    # sudo echo 1 > /proc/sys/net/ipv4/ip_forward
+    # sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 ### 10.此时多 SSID 已经成功建立
     Using interface wlan0 with hwaddr 02:3a:35:cc:a5:90 and ssid "wifi0"
     Using interface wlan0_0 with hwaddr 02:3a:35:cc:a5:91 and ssid "wifi1"
@@ -157,15 +154,29 @@
 * 连接到不同 SSID 会被自动分配不同网段的 IP 地址。
 
 ## 三、常见问题：
-### 1. 网卡 wlan0 无法被驱动 
+### 1. 更改网卡的 MAC 地址后，网卡无法重启
+    SIOCSIFFLAGS: Device or resource busy
+
+在 down 掉 wlan0 之后重启时，会出现设备忙的提示。
+###### 解决办法:
+    # sudo nmcli nm wifi off
+    # sudo rfkill unblock wlan
+
+### 2. 启动 hostapd 时，提示 beacon 参数设置失败
+    Failed to set beacon parameters
+
+###### 解决办法:
+    # sudo rfkill unblock wlan
+
+### 3. 网卡 wlan0 无法被驱动 
     wlan0: Could not connect to kernel driver
 
 有人出现了配置多 SSID 后，新虚拟出来的 SSID 可以连接上网，但是 wlan0 的 SSID 根本无法被设备搜索到的情况。
 ###### 解决办法:
-
+    # sudo vim /etc/NetworkManager/NetworkManager.conf
 其实只需要将 netmanager 网络管理器中 wlan0 以及虚拟出来的网卡设置为"设备未托管"状态，之后多 SSID 就可以正常使用了。
 
-     /etc/NetworkManager/NetworkManager.conf文件中的[keyfile]字段之后添加内容为：
-     unmanaged-devices=mac:02:3a:35:cc:a5:90 # 其中"02:3a:35:cc:a5:90"为 wlan0 的虚拟 MAC 地址。
-     unmanaged-devices=mac:02:3a:35:cc:a5:91
-     unmanaged-devices=mac:02:3a:35:cc:a5:92
+    # 在[keyfile]字段之后添加内容，其中"02:3a:35:cc:a5:90"为 wlan0 的虚拟 MAC 地址
+    unmanaged-devices=mac:02:3a:35:cc:a5:90
+    unmanaged-devices=mac:02:3a:35:cc:a5:91
+    unmanaged-devices=mac:02:3a:35:cc:a5:92
