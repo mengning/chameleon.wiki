@@ -179,6 +179,7 @@
 
     # 在[ifupdown]字段之后将 managed=true 更改为 managed=false
     managed=false
+    
     # 在[keyfile]字段之后添加内容，其中"02:3a:35:cc:a5:90"为 wlan0 的虚拟 MAC 地址
     unmanaged-devices=mac:02:3a:35:cc:a5:90
     unmanaged-devices=mac:02:3a:35:cc:a5:91
