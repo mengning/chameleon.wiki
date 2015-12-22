@@ -177,6 +177,8 @@
     # sudo vim /etc/NetworkManager/NetworkManager.conf
 其实只需要将 netmanager 网络管理器中 wlan0 以及虚拟出来的网卡设置为"设备未托管"状态，之后多 SSID 就可以正常使用了。
 
+    # 在[ifupdown]字段之后将 managed=true 更改为 managed=false
+    managed=false
     # 在[keyfile]字段之后添加内容，其中"02:3a:35:cc:a5:90"为 wlan0 的虚拟 MAC 地址
     unmanaged-devices=mac:02:3a:35:cc:a5:90
     unmanaged-devices=mac:02:3a:35:cc:a5:91
